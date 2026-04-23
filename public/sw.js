@@ -2,7 +2,7 @@
 // 2回目以降はオフラインで動くようにする(cache-first)
 // 配信時は src/ と public/ の中身をルートに統合する前提
 
-const CACHE = "osakana-sukui-v2";
+const CACHE = "osakana-sukui-v3";
 const ASSETS = [
   "./",
   "./index.html",

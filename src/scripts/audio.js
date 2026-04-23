@@ -1,24 +1,48 @@
 // Web Audioで効果音とBGMを合成
 // ユーザージェスチャ後に AudioContext を起こす
+// iOS Safari(iPadなど) 対応:
+//   1) suspendedで始まることがあるので ctx.resume() を必ず呼ぶ
+//   2) 初回は無音バッファを一度再生してWeb Audio全体をアンロック
 
 let ctx = null;
 let masterGain = null;
 let bgmGain = null;
 let bgmTimer = null;
 let muted = false;
+let unlocked = false;
 
 export function initAudio() {
-  if (ctx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
-  ctx = new AC();
-  masterGain = ctx.createGain();
-  masterGain.gain.value = muted ? 0 : 0.6;
-  masterGain.connect(ctx.destination);
+  if (!ctx) {
+    try {
+      ctx = new AC();
+    } catch {
+      return;
+    }
+    masterGain = ctx.createGain();
+    masterGain.gain.value = muted ? 0 : 0.6;
+    masterGain.connect(ctx.destination);
 
-  bgmGain = ctx.createGain();
-  bgmGain.gain.value = muted ? 0 : 0.08;
-  bgmGain.connect(masterGain);
+    bgmGain = ctx.createGain();
+    bgmGain.gain.value = muted ? 0 : 0.08;
+    bgmGain.connect(masterGain);
+  }
+  // iOSは suspended で始まるので必ず起こす
+  if (ctx.state === "suspended") {
+    try { ctx.resume(); } catch {}
+  }
+  // 無音1サンプルを再生してiOSのWeb Audioを完全アンロック
+  if (!unlocked) {
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+      unlocked = true;
+    } catch {}
+  }
 }
 
 export function setMuted(flag) {

@@ -156,6 +156,13 @@ function bindUi() {
     },
     { passive: false }
   );
+
+  // iOS Safari対策: 画面のどこをタップしてもAudioContextを起こす保険。
+  // はじめるボタン経由でも起きるが、モーダル閉じ/裏ボタン等で失敗した場合のため。
+  const audioUnlock = () => { initAudio(); };
+  ["touchstart", "pointerdown", "click"].forEach((ev) => {
+    document.addEventListener(ev, audioUnlock, { capture: true, passive: true });
+  });
 }
 
 function registerSW() {
