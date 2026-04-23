@@ -1,0 +1,22 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.vscode/
+.idea/
+
+# Playwrightのテスト成果物
+playwright-report/
+test-results/
+test-out/
+
+# 参考素材(公開しない)
+fish_svgs_english_with_gallery/
+参考イメージ/
+
+# ローカル動作確認用スクリプト(リポジトリに含めない)
+inspect-book.mjs
+test-*.mjs
+
+# Claude Codeのセッションメモ
+conversation-history/

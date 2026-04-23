@@ -1,0 +1,17 @@
+{
+  "name": "ぽちゃん!おさかなすくい",
+  "short_name": "おさかな",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#4ea9ff",
+  "theme_color": "#4ea9ff",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

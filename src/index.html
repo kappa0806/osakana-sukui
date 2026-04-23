@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ぽちゃん!おさかなすくい</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#4ea9ff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+    <link rel="apple-touch-icon" href="./assets/icon.svg" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div id="start-screen" class="screen">
+      <div class="title">
+        <div class="title-emoji">🐠</div>
+        <div class="title-text">ぽちゃん!<br />おさかなすくい</div>
+      </div>
+      <button id="start-btn" class="start-btn" type="button">はじめる</button>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+      <div class="hud">
+        <button id="book-btn" class="icon-btn" type="button" aria-label="ずかん">
+          <span class="hud-icon">📖</span>
+          <span id="book-progress-btn" class="hud-text">0/9</span>
+        </button>
+        <div class="hud-right">
+          <button id="sound-btn" class="icon-btn sound-btn" type="button" aria-label="おと">
+            <span id="sound-icon" class="hud-icon">🔊</span>
+          </button>
+          <div class="score-wrap">
+            <span class="hud-icon">⭐</span>
+            <span id="score" class="hud-text">0</span>
+          </div>
+        </div>
+      </div>
+      <div id="play-area" class="play-area"></div>
+    </div>
+
+    <div id="book-modal" class="modal">
+      <div id="book-backdrop" class="backdrop">
+        <div class="book-panel" role="dialog" aria-label="ずかん">
+          <div class="book-header">
+            <div class="book-title">
+              <span>📖 ずかん</span>
+              <span id="book-progress" class="book-progress">0 / 9</span>
+            </div>
+            <button id="book-close" class="book-close" type="button" aria-label="とじる">✕</button>
+          </div>
+          <div id="book-grid" class="book-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="detail-modal" class="modal">
+      <div id="detail-backdrop" class="backdrop">
+        <div class="detail-panel" role="dialog" aria-label="しょうかい">
+          <button id="detail-close" class="detail-close" type="button" aria-label="とじる">✕</button>
+          <div id="detail-svg" class="detail-svg"></div>
+          <div id="detail-name" class="detail-name"></div>
+          <div id="detail-trivia" class="detail-trivia"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="clear-modal" class="modal">
+      <div id="clear-backdrop" class="backdrop">
+        <div class="clear-panel" role="dialog" aria-label="ずかんクリア">
+          <div class="clear-emoji">🎉</div>
+          <div class="clear-title">ずかん<br />ぜんぶ あつめた!</div>
+          <div class="clear-sub">すごい すごい!</div>
+          <button id="clear-close" class="clear-close" type="button">やったー!</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+    <script type="module" src="./scripts/main.js"></script>
+  </body>
+</html>

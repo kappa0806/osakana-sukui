@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>魚SVGレビュー</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+    background: #f2f5f8;
+    color: #222;
+  }
+  h1 { margin: 0 0 8px; }
+  .note {
+    background: #fffbe0;
+    border-left: 4px solid #ffd700;
+    padding: 10px 16px;
+    margin: 0 0 20px;
+  }
+  .species {
+    background: #fff;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .species h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    color: #2a5a8a;
+    border-bottom: 2px dashed #cde;
+    padding-bottom: 6px;
+  }
+  .variants {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .variant {
+    border: 2px solid #dde;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    background: linear-gradient(180deg, #eaf6ff 0%, #c8e6fa 100%);
+  }
+  .variant .label {
+    display: inline-block;
+    font-weight: bold;
+    background: #fff;
+    color: #2a5a8a;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .stage {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .stage svg {
+    width: 92%;
+    height: 92%;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.18));
+  }
+  .thumb {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .thumb > div {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 8px;
+    padding: 4px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb svg { width: 100%; height: 100%; }
+  .vote {
+    margin-top: 10px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+  }
+  .vote button {
+    border: 2px solid #2a5a8a;
+    background: #fff;
+    color: #2a5a8a;
+    border-radius: 999px;
+    padding: 4px 14px;
+    cursor: pointer;
+    font-weight: bold;
+    font: inherit;
+    font-size: 13px;
+  }
+  .vote button.picked {
+    background: #2a5a8a;
+    color: #fff;
+  }
+  #summary {
+    position: sticky;
+    bottom: 8px;
+    background: #fffbe0;
+    border: 2px solid #ffd700;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 16px;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<h1>魚SVGレビュー</h1>
+<p class="note">各生き物について A / B / C の案を並べました。各行の下のボタンで気に入った案を選ぶと、最下部に集計が出ます。全部決まったらコピーしてClaudeに教えてください。</p>
+
+<div id="gallery"></div>
+
+<div id="summary">まだ何も選ばれていません</div>
+
+<script type="module">
+// A案: 現状の creatures.js から取得
+import { CREATURES as A_LIST } from "./data/creatures.js";
+
+// B案(カワイイ寄り: 目を大きく・丸み強調)
+const B_LIST = [
+  {
+    id: "fish_red", name: "マダイ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+      <path d="M98 50 L124 22 L118 50 L124 78 Z" fill="#b8241a"/>
+      <ellipse cx="56" cy="52" rx="48" ry="36" fill="#e63a2a"/>
+      <path d="M12 58 Q56 86 104 72 Q66 80 40 78 Q18 72 12 58 Z" fill="#f6a69c"/>
+      <path d="M44 14 Q56 4 70 14 Q58 20 50 20 Z" fill="#a81812"/>
+      <circle cx="36" cy="44" r="7" fill="#fff"/>
+      <circle cx="36" cy="44" r="5" fill="#111"/>
+      <circle cx="38" cy="42" r="1.8" fill="#fff"/>
+      <ellipse cx="22" cy="60" rx="6" ry="3.5" fill="#f47878" opacity="0.7"/>
+      <path d="M22 52 Q16 58 26 60" fill="none" stroke="#5a0a0a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "clownfish", name: "クマノミ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+      <path d="M98 50 L122 26 L116 50 L122 74 L106 64 L106 36 Z" fill="#f08428" stroke="#3e220c" stroke-width="3"/>
+      <ellipse cx="58" cy="52" rx="45" ry="35" fill="#3e220c"/>
+      <ellipse cx="58" cy="52" rx="41" ry="31" fill="#f08428"/>
+      <path d="M38 18 Q34 52 38 84 L50 84 Q54 52 50 18 Z" fill="#fff" stroke="#3e220c" stroke-width="2"/>
+      <path d="M74 14 Q70 52 74 86 L84 86 Q88 52 84 14 Z" fill="#fff" stroke="#3e220c" stroke-width="2"/>
+      <path d="M55 8 Q70 -2 84 6 Q92 12 84 18 Q70 14 55 18 Z" fill="#f08428" stroke="#3e220c" stroke-width="3"/>
+      <circle cx="36" cy="42" r="9" fill="#fff" stroke="#3e220c" stroke-width="1.5"/>
+      <circle cx="36" cy="42" r="6" fill="#3e220c"/>
+      <circle cx="39" cy="39" r="2.4" fill="#fff"/>
+      <path d="M20 48 Q14 56 24 58" fill="none" stroke="#3e220c" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "tuna", name: "マグロ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100" preserveAspectRatio="xMidYMid meet">
+      <path d="M140 50 L174 18 L168 50 L174 82 L158 70 L156 30 Z" fill="#f5c948"/>
+      <path d="M14 58 Q18 26 58 20 Q120 14 148 36 Q156 48 146 56 Q118 72 72 74 Q32 72 14 58 Z" fill="#3e88b2"/>
+      <path d="M14 58 Q24 64 58 66 Q110 68 146 56 Q118 72 72 74 Q32 72 14 58 Z" fill="#d4ecf4"/>
+      <path d="M46 54 Q62 78 80 80 Q64 68 54 52 Z" fill="#f5c948"/>
+      <path d="M64 18 Q72 6 82 16 Z M86 20 Q96 6 104 22 Z" fill="#3e88b2"/>
+      <circle cx="30" cy="42" r="8" fill="#fff"/>
+      <circle cx="30" cy="42" r="5.5" fill="#111"/>
+      <circle cx="33" cy="39" r="2.2" fill="#fff"/>
+      <path d="M12 50 Q5 58 15 60" fill="none" stroke="#1a3a52" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "flounder", name: "ヒラメ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 100" preserveAspectRatio="xMidYMid meet">
+      <path d="M140 50 L164 32 L160 56 L164 74 Z" fill="#6a3e1c"/>
+      <ellipse cx="80" cy="50" rx="62" ry="38" fill="#a86a38"/>
+      <path d="M24 58 Q80 84 138 68 Q96 80 72 80 Q32 74 24 58 Z" fill="#c48a56"/>
+      <circle cx="64" cy="38" r="3" fill="#fff4d0"/>
+      <circle cx="88" cy="44" r="3" fill="#fff4d0"/>
+      <circle cx="110" cy="38" r="3" fill="#fff4d0"/>
+      <circle cx="98" cy="58" r="2.6" fill="#fff4d0"/>
+      <circle cx="76" cy="58" r="2.6" fill="#fff4d0"/>
+      <circle cx="34" cy="48" r="5.5" fill="#fff"/>
+      <circle cx="34" cy="48" r="4" fill="#111"/>
+      <circle cx="35.5" cy="46.5" r="1.5" fill="#fff"/>
+      <circle cx="48" cy="38" r="5" fill="#fff"/>
+      <circle cx="48" cy="38" r="3.6" fill="#111"/>
+      <circle cx="49.2" cy="36.8" r="1.3" fill="#fff"/>
+      <path d="M22 56 Q16 62 26 64" fill="none" stroke="#3a1a08" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "octopus", name: "タコ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" preserveAspectRatio="xMidYMid meet">
+      <path d="M55 8 Q90 8 92 46 Q84 58 76 48 Q78 66 90 82 Q84 98 74 88 Q72 74 68 66 Q70 86 64 96 Q54 100 52 86 Q50 70 50 62 Q48 84 42 96 Q32 100 30 88 Q30 70 34 62 Q26 76 20 88 Q10 94 10 78 Q14 64 24 56 Q18 58 12 48 Q10 18 30 10 Q42 6 55 8 Z" fill="#e63a38"/>
+      <ellipse cx="38" cy="24" rx="18" ry="8" fill="#f7a5a3" opacity="0.7"/>
+      <ellipse cx="26" cy="50" rx="6" ry="4" fill="#f7a5a3" opacity="0.8"/>
+      <ellipse cx="78" cy="50" rx="6" ry="4" fill="#f7a5a3" opacity="0.8"/>
+      <circle cx="38" cy="42" r="7" fill="#fff"/>
+      <circle cx="38" cy="42" r="5" fill="#111"/>
+      <circle cx="40" cy="40" r="1.8" fill="#fff"/>
+      <circle cx="66" cy="42" r="7" fill="#fff"/>
+      <circle cx="66" cy="42" r="5" fill="#111"/>
+      <circle cx="68" cy="40" r="1.8" fill="#fff"/>
+      <path d="M44 54 Q52 60 60 54" fill="none" stroke="#5a1008" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "jellyfish", name: "クラゲ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" preserveAspectRatio="xMidYMid meet">
+      <path d="M8 56 Q8 12 50 12 Q92 12 92 56 L92 64 Q80 54 68 64 Q58 54 48 64 Q38 54 28 64 Q16 54 8 64 Z" fill="#9dd4ed"/>
+      <ellipse cx="36" cy="28" rx="18" ry="5" fill="#eaf6fc" opacity="0.9"/>
+      <path d="M20 64 Q14 82 18 100" stroke="#6f9cb2" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M36 66 Q30 86 34 102" stroke="#6f9cb2" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M50 68 Q52 88 48 104" stroke="#6f9cb2" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M64 66 Q70 86 64 102" stroke="#6f9cb2" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M80 64 Q86 82 82 100" stroke="#6f9cb2" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="26" cy="50" rx="5" ry="3" fill="#f7b8c8" opacity="0.75"/>
+      <ellipse cx="74" cy="50" rx="5" ry="3" fill="#f7b8c8" opacity="0.75"/>
+      <circle cx="38" cy="44" r="5" fill="#fff"/>
+      <circle cx="38" cy="44" r="3.5" fill="#111"/>
+      <circle cx="39" cy="43" r="1.3" fill="#fff"/>
+      <circle cx="62" cy="44" r="5" fill="#fff"/>
+      <circle cx="62" cy="44" r="3.5" fill="#111"/>
+      <circle cx="63" cy="43" r="1.3" fill="#fff"/>
+      <path d="M44 52 Q50 58 56 52" fill="none" stroke="#3a5a6a" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "crab", name: "カニ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 100" preserveAspectRatio="xMidYMid meet">
+      <path d="M30 70 L18 88" stroke="#a81a1a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M46 78 L40 94" stroke="#a81a1a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M65 80 L65 96" stroke="#a81a1a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M84 78 L90 94" stroke="#a81a1a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M100 70 L112 88" stroke="#a81a1a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M22 58 Q8 42 8 30 Q14 24 20 30 Q22 40 18 42 Q26 48 30 54 Z" fill="#e63838"/>
+      <circle cx="14" cy="30" r="7" fill="#e63838"/>
+      <path d="M108 58 Q122 42 122 30 Q116 24 110 30 Q108 40 112 42 Q104 48 100 54 Z" fill="#e63838"/>
+      <circle cx="116" cy="30" r="7" fill="#e63838"/>
+      <ellipse cx="65" cy="58" rx="42" ry="26" fill="#e63838"/>
+      <ellipse cx="42" cy="64" rx="7" ry="4" fill="#f47878" opacity="0.75"/>
+      <ellipse cx="88" cy="64" rx="7" ry="4" fill="#f47878" opacity="0.75"/>
+      <circle cx="52" cy="30" r="6" fill="#fff"/>
+      <circle cx="52" cy="30" r="4.4" fill="#111"/>
+      <circle cx="53.5" cy="28.5" r="1.3" fill="#fff"/>
+      <circle cx="78" cy="30" r="6" fill="#fff"/>
+      <circle cx="78" cy="30" r="4.4" fill="#111"/>
+      <circle cx="79.5" cy="28.5" r="1.3" fill="#fff"/>
+      <path d="M56 66 Q65 72 74 66" fill="none" stroke="#4a0808" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "moray", name: "ウツボ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 110" preserveAspectRatio="xMidYMid meet">
+      <path d="M24 108 Q14 86 18 60 Q20 36 32 18 Q48 4 62 14 Q70 28 60 38 Q48 48 46 62 Q48 84 56 100 Q60 108 52 108 Z" fill="#d4b476"/>
+      <path d="M26 100 Q20 80 24 60 Q28 40 38 26 Q48 18 54 26 Q44 38 40 50 Q38 70 42 86 Q46 98 44 100 Z" fill="#ecccda" opacity="0.2"/>
+      <path d="M20 38 L30 36" stroke="#7a5028" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M18 52 L32 50" stroke="#7a5028" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M20 66 L36 64" stroke="#7a5028" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M24 80 L40 78" stroke="#7a5028" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M30 94 L46 92" stroke="#7a5028" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M28 24 Q44 30 62 22 Q60 36 52 40 Q38 40 28 32 Z" fill="#8a4828"/>
+      <path d="M32 28 L34 34 L36 28 L38 34 L40 28 L42 35 L44 28 L46 34 L48 28 L50 34 L52 28 Q42 40 32 32 Z" fill="#fff"/>
+      <ellipse cx="20" cy="34" rx="5" ry="3.4" fill="#f0a0a8" opacity="0.85"/>
+      <circle cx="32" cy="20" r="5" fill="#fff"/>
+      <circle cx="32" cy="20" r="3.6" fill="#111"/>
+      <circle cx="33.2" cy="18.8" r="1.2" fill="#fff"/>
+    </svg>`,
+  },
+  {
+    id: "garden_eel", name: "チンアナゴ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 110" preserveAspectRatio="xMidYMid meet">
+      <path d="M10 108 Q6 82 8 54 Q8 32 14 16 Q18 6 24 8 Q32 14 30 24 Q24 42 22 54 Q22 76 26 108 Z" fill="#f6f3ea"/>
+      <circle cx="18" cy="50" r="2" fill="#1a1a1a"/>
+      <circle cx="14" cy="64" r="1.8" fill="#1a1a1a"/>
+      <circle cx="22" cy="78" r="2" fill="#1a1a1a"/>
+      <circle cx="16" cy="90" r="1.8" fill="#1a1a1a"/>
+      <circle cx="24" cy="40" r="1.6" fill="#1a1a1a"/>
+      <circle cx="14" cy="32" r="1.5" fill="#1a1a1a"/>
+      <ellipse cx="22" cy="14" rx="9" ry="8" fill="#f6f3ea"/>
+      <ellipse cx="14" cy="16" rx="2.5" ry="1.6" fill="#f7b8c8" opacity="0.85"/>
+      <ellipse cx="30" cy="16" rx="2.5" ry="1.6" fill="#f7b8c8" opacity="0.85"/>
+      <circle cx="17" cy="12" r="3" fill="#fff"/>
+      <circle cx="17" cy="12" r="2" fill="#111"/>
+      <circle cx="17.6" cy="11.4" r="0.7" fill="#fff"/>
+      <circle cx="27" cy="12" r="3" fill="#fff"/>
+      <circle cx="27" cy="12" r="2" fill="#111"/>
+      <circle cx="27.6" cy="11.4" r="0.7" fill="#fff"/>
+      <path d="M18 19 Q22 22 26 19" fill="none" stroke="#3a2418" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>`,
+  },
+];
+
+// C案(シンプル・ミニマル: 輪郭線なしの最小要素)
+const C_LIST = [
+  {
+    id: "fish_red", name: "マダイ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 100">
+      <path d="M102 50 L130 26 L126 50 L130 74 Z" fill="#d42a22"/>
+      <ellipse cx="58" cy="50" rx="48" ry="32" fill="#e63a2a"/>
+      <path d="M50 56 Q58 78 74 76 Q60 68 54 56 Z" fill="#b01812"/>
+      <circle cx="36" cy="44" r="4" fill="#111"/>
+      <circle cx="37" cy="43" r="1.2" fill="#fff"/>
+      <path d="M18 52 Q14 58 22 58" fill="none" stroke="#5a0a0a" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "clownfish", name: "クマノミ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 100">
+      <path d="M98 50 L122 24 L116 50 L122 76 Z" fill="#d46820"/>
+      <ellipse cx="56" cy="50" rx="48" ry="34" fill="#f08428"/>
+      <rect x="36" y="16" width="10" height="68" fill="#fff"/>
+      <rect x="72" y="14" width="12" height="72" fill="#fff"/>
+      <path d="M48 58 Q60 74 70 74 Q60 66 54 56 Z" fill="#d46820"/>
+      <circle cx="34" cy="42" r="4.4" fill="#111"/>
+      <circle cx="35" cy="41" r="1.3" fill="#fff"/>
+      <path d="M20 50 Q16 56 24 58" fill="none" stroke="#3e220c" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "tuna", name: "マグロ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 100">
+      <path d="M144 50 L172 22 L166 50 L172 78 Z" fill="#f5c948"/>
+      <path d="M14 52 Q22 28 58 22 Q118 18 144 36 Q154 44 144 54 Q126 68 96 72 Q58 74 14 52 Z" fill="#3e88b2"/>
+      <path d="M14 52 Q28 60 58 62 Q98 64 144 56 Q126 68 96 72 Q58 74 14 52 Z" fill="#c2e0ec"/>
+      <path d="M48 54 Q62 74 78 74 Q64 64 54 52 Z" fill="#f5c948"/>
+      <circle cx="28" cy="40" r="4.4" fill="#111"/>
+      <circle cx="29" cy="39" r="1.3" fill="#fff"/>
+      <path d="M12 50 Q6 56 16 58" fill="none" stroke="#1a3a52" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "flounder", name: "ヒラメ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 100">
+      <path d="M142 50 L166 32 L162 56 L166 74 Z" fill="#6a3e1c"/>
+      <ellipse cx="82" cy="50" rx="62" ry="36" fill="#a86a38"/>
+      <circle cx="70" cy="40" r="2.2" fill="#6a3e1c"/>
+      <circle cx="90" cy="56" r="2.2" fill="#6a3e1c"/>
+      <circle cx="110" cy="42" r="2.2" fill="#6a3e1c"/>
+      <circle cx="100" cy="62" r="2" fill="#6a3e1c"/>
+      <circle cx="34" cy="44" r="3.2" fill="#111"/>
+      <circle cx="35" cy="43" r="1" fill="#fff"/>
+      <circle cx="46" cy="36" r="3.2" fill="#111"/>
+      <circle cx="47" cy="35" r="1" fill="#fff"/>
+    </svg>`,
+  },
+  {
+    id: "octopus", name: "タコ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110">
+      <path d="M55 12 Q88 12 90 48 Q86 64 80 72 Q74 82 68 88 Q66 72 64 68 Q60 80 58 90 Q54 76 52 68 Q50 80 46 90 Q42 76 42 68 Q38 82 32 88 Q26 82 20 72 Q14 64 20 48 Q22 18 55 12 Z" fill="#e63a38"/>
+      <circle cx="40" cy="42" r="4" fill="#111"/>
+      <circle cx="41" cy="41" r="1.2" fill="#fff"/>
+      <circle cx="62" cy="42" r="4" fill="#111"/>
+      <circle cx="63" cy="41" r="1.2" fill="#fff"/>
+      <path d="M46 52 Q51 56 56 52" fill="none" stroke="#5a1008" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "jellyfish", name: "クラゲ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">
+      <path d="M14 58 Q14 18 50 18 Q86 18 86 58 L86 62 Q72 54 58 62 Q42 54 28 62 Q18 54 14 62 Z" fill="#9dd4ed"/>
+      <path d="M28 62 Q24 82 26 98" stroke="#6f9cb2" stroke-width="2" fill="none"/>
+      <path d="M50 64 Q52 84 48 100" stroke="#6f9cb2" stroke-width="2" fill="none"/>
+      <path d="M72 62 Q76 82 74 98" stroke="#6f9cb2" stroke-width="2" fill="none"/>
+      <circle cx="38" cy="44" r="3" fill="#111"/>
+      <circle cx="62" cy="44" r="3" fill="#111"/>
+      <path d="M44 52 Q50 56 56 52" fill="none" stroke="#3a5a6a" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "crab", name: "カニ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135 100">
+      <path d="M28 64 Q12 42 14 30 L22 32 Q26 44 22 48 Q28 54 34 60 Z" fill="#e63838"/>
+      <path d="M106 64 Q122 42 120 30 L112 32 Q108 44 112 48 Q106 54 100 60 Z" fill="#e63838"/>
+      <path d="M34 68 L22 86 M50 76 L44 92 M68 78 L68 94 M84 76 L90 92 M100 68 L112 86" stroke="#a81a1a" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <ellipse cx="67" cy="58" rx="38" ry="22" fill="#e63838"/>
+      <circle cx="52" cy="32" r="3" fill="#111"/>
+      <circle cx="82" cy="32" r="3" fill="#111"/>
+      <path d="M58 66 Q67 70 76 66" fill="none" stroke="#4a0808" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  },
+  {
+    id: "moray", name: "ウツボ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78 110">
+      <path d="M24 108 Q14 86 18 60 Q20 38 30 22 Q44 8 56 18 Q66 28 58 38 Q48 48 46 60 Q48 82 56 100 Q60 108 52 108 Z" fill="#d4b476"/>
+      <path d="M22 42 L32 40 M20 58 L34 56 M22 72 L38 70 M26 86 L42 84" stroke="#7a5028" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M28 28 Q42 32 58 26 Q52 38 42 40 Q32 36 28 32 Z" fill="#8a4828"/>
+      <circle cx="30" cy="22" r="3.2" fill="#111"/>
+    </svg>`,
+  },
+  {
+    id: "garden_eel", name: "チンアナゴ",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 110">
+      <path d="M12 108 Q8 78 10 52 Q10 30 16 16 Q22 6 28 10 Q32 14 30 22 Q26 40 24 52 Q24 76 28 108 Z" fill="#f6f3ea"/>
+      <circle cx="20" cy="48" r="1.8" fill="#1a1a1a"/>
+      <circle cx="16" cy="62" r="1.6" fill="#1a1a1a"/>
+      <circle cx="24" cy="76" r="1.8" fill="#1a1a1a"/>
+      <circle cx="18" cy="88" r="1.6" fill="#1a1a1a"/>
+      <circle cx="26" cy="40" r="1.5" fill="#1a1a1a"/>
+      <circle cx="16" cy="32" r="1.4" fill="#1a1a1a"/>
+      <ellipse cx="22" cy="14" rx="7" ry="6" fill="#f6f3ea"/>
+      <circle cx="18" cy="12" r="1.8" fill="#111"/>
+      <circle cx="26" cy="12" r="1.8" fill="#111"/>
+      <path d="M19 18 Q22 20 25 18" fill="none" stroke="#3a2418" stroke-width="0.9" stroke-linecap="round"/>
+    </svg>`,
+  },
+];
+
+const picks = {}; // { id: 'A' | 'B' | 'C' }
+
+function render() {
+  const g = document.getElementById("gallery");
+  g.innerHTML = "";
+  A_LIST.forEach((a) => {
+    const b = B_LIST.find((x) => x.id === a.id);
+    const c = C_LIST.find((x) => x.id === a.id);
+    const sec = document.createElement("div");
+    sec.className = "species";
+    sec.innerHTML = `
+      <h2>${a.name} <span style="color:#888; font-size:14px;">(${a.id})</span></h2>
+      <div class="variants">
+        ${variantHTML(a, "A")}
+        ${b ? variantHTML(b, "B") : ""}
+        ${c ? variantHTML(c, "C") : ""}
+      </div>
+      <div class="vote">
+        ${["A", "B", "C"].map((k) => `<button data-id="${a.id}" data-k="${k}">${k}を選ぶ</button>`).join("")}
+      </div>
+    `;
+    g.appendChild(sec);
+  });
+
+  g.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const k = btn.dataset.k;
+    picks[id] = k;
+    btn.parentElement.querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("picked", b.dataset.k === k);
+    });
+    updateSummary();
+  });
+}
+
+function variantHTML(obj, label) {
+  return `
+    <div class="variant">
+      <div class="label">${label}</div>
+      <div class="stage">${obj.svg}</div>
+      <div class="thumb">
+        <div>${obj.svg}</div>
+        <div>${obj.svg}</div>
+      </div>
+    </div>
+  `;
+}
+
+function updateSummary() {
+  const el = document.getElementById("summary");
+  const entries = Object.entries(picks);
+  if (!entries.length) {
+    el.textContent = "まだ何も選ばれていません";
+    return;
+  }
+  el.innerHTML =
+    `<b>現在の選択:</b><br>` +
+    entries.map(([id, k]) => `${A_LIST.find(x=>x.id===id)?.name ?? id}: <b>${k}</b>`).join(" / ");
+}
+
+render();
+</script>
+</body>
+</html>
