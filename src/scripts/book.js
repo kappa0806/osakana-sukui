@@ -11,6 +11,52 @@ function artHtml(c) {
     : c.svg;
 }
 
+// タップとスクロールを区別する。指が一定距離動いたらキャンセル。
+// 指が動かず(指の太さぶんは許容)、短時間で離した時だけ onTap を呼ぶ。
+const TAP_MOVE_TOLERANCE = 12; // px
+const TAP_TIME_LIMIT = 700; // ms
+
+function attachTapHandler(el, onTap) {
+  let startX = 0;
+  let startY = 0;
+  let startT = 0;
+  let activeId = null;
+  let cancelled = false;
+
+  el.addEventListener("pointerdown", (e) => {
+    activeId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    startT = performance.now();
+    cancelled = false;
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== activeId || cancelled) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.hypot(dx, dy) > TAP_MOVE_TOLERANCE) {
+      cancelled = true;
+    }
+  });
+
+  el.addEventListener("pointerup", (e) => {
+    if (e.pointerId !== activeId) return;
+    const wasCancelled = cancelled;
+    const dt = performance.now() - startT;
+    activeId = null;
+    cancelled = false;
+    if (wasCancelled) return;
+    if (dt > TAP_TIME_LIMIT) return;
+    onTap(e);
+  });
+
+  el.addEventListener("pointercancel", () => {
+    activeId = null;
+    cancelled = false;
+  });
+}
+
 function render() {
   const grid = document.getElementById("book-grid");
   const progress = document.getElementById("book-progress");
@@ -31,8 +77,7 @@ function render() {
     `;
     if (count > 0) {
       captured++;
-      cell.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
+      attachTapHandler(cell, () => {
         playUiTap();
         openDetail(c);
       });
